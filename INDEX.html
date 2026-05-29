@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard de Servicios</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #172033;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #16a34a;
+      --warning: #f59e0b;
+      --danger: #dc2626;
+      --border: #e5e7eb;
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      min-height: 100vh;
+    }
+
+    aside {
+      background: #0f172a;
+      color: white;
+      padding: 28px 22px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb, #22c55e);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    nav a {
+      display: block;
+      color: #cbd5e1;
+      text-decoration: none;
+      padding: 13px 14px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      transition: 0.2s;
+    }
+
+    nav a:hover,
+    nav a.active {
+      background: rgba(255,255,255,0.09);
+      color: white;
+    }
+
+    main {
+      padding: 32px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .topbar h2 {
+      font-size: 30px;
+      margin: 0 0 6px;
+    }
+
+    .topbar p {
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button, select, input, textarea {
+      font: inherit;
+    }
+
+    .btn {
+      border: 0;
+      background: var(--primary);
+      color: white;
+      padding: 11px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      box-shadow: 0 8px 16px rgba(37, 99, 235, 0.2);
+    }
+
+    .btn:hover { background: var(--primary-dark); }
+
+    .btn.secondary {
+      background: white;
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+
+    .grid {
+      display: grid;
+      gap: 20px;
+    }
+
+    .stats {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-bottom: 22px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      border: 1px solid rgba(226,232,240,0.75);
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .section-title h3 {
+      margin: 0;
+      font-size: 21px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filters input,
+    .filters select {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: white;
+      min-width: 180px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 14px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 700;
+      background: #f8fafc;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .paid { background: #dcfce7; color: #166534; }
+    .pending { background: #fef3c7; color: #92400e; }
+    .late { background: #fee2e2; color: #991b1b; }
+    .tag { background: #eff6ff; color: #1d4ed8; margin: 3px; }
+
+    .clients {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    .client-card header {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+
+    .client-card h4 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .client-card small {
+      color: var(--muted);
+    }
+
+    .service-block {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 14px;
+      background: #fbfdff;
+    }
+
+    .service-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .service-head strong {
+      font-size: 16px;
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .meta div {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+    }
+
+    .meta span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 3px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      resize: vertical;
+      background: white;
+    }
+
+    .note-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 9px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      background: #0f172a;
+      color: white;
+      padding: 13px 18px;
+      border-radius: 14px;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: 0.25s;
+      pointer-events: none;
+      box-shadow: var(--shadow);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1050px) {
+      .app { grid-template-columns: 1fr; }
+      aside { position: relative; height: auto; }
+      .stats, .clients { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 720px) {
+      main { padding: 20px; }
+      .topbar { flex-direction: column; align-items: flex-start; }
+      .stats, .clients, .meta { grid-template-columns: 1fr; }
+      table { display: block; overflow-x: auto; white-space: nowrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <div class="logo">DS</div>
+        <h1>Dashboard<br />Servicios</h1>
+      </div>
+      <nav>
+        <a href="#resumen" class="active">Resumen</a>
+        <a href="#ventas">Ventas por cliente</a>
+        <a href="#clientes">Clientes</a>
+        <a href="#revisiones">Revisiones</a>
+      </nav>
+    </aside>
+
+    <main>
+      <section id="resumen" class="topbar">
+        <div>
+          <h2>Resumen de situación de servicios</h2>
+          <p>Vista rápida de ventas, cobros, clientes activos y próximas revisiones.</p>
+        </div>
+        <div class="actions">
+          <button class="btn secondary" onclick="window.print()">Exportar PDF</button>
+          <button class="btn" onclick="showToast('Nuevo cliente: funcionalidad mockup')">Añadir cliente</button>
+        </div>
+      </section>
+
+      <section class="grid stats">
+        <article class="card">
+          <div class="stat-label">Ventas del mes</div>
+          <div class="stat-value">4.250 €</div>
+        </article>
+        <article class="card">
+          <div class="stat-label">Pendiente de cobro</div>
+          <div class="stat-value">860 €</div>
+        </article>
+        <article class="card">
+          <div class="stat-label">Clientes activos</div>
+          <div class="stat-value">18</div>
+        </article>
+        <article class="card">
+          <div class="stat-label">Revisiones próximas</div>
+          <div class="stat-value">6</div>
+        </article>
+      </section>
+
+      <section id="ventas" class="card" style="margin-bottom: 22px;">
+        <div class="section-title">
+          <h3>Ventas por cliente</h3>
+          <div class="filters">
+            <input id="searchInput" type="search" placeholder="Buscar cliente o servicio" oninput="filterSales()" />
+            <select id="statusFilter" onchange="filterSales()">
+              <option value="">Todos los cobros</option>
+              <option value="Cobrado">Cobrado</option>
+              <option value="Pendiente">Pendiente</option>
+              <option value="Vencido">Vencido</option>
+            </select>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Servicio</th>
+              <th>Fecha venta</th>
+              <th>Precio</th>
+              <th>Cobro</th>
+              <th>Fecha cobro</th>
+            </tr>
+          </thead>
+          <tbody id="salesTable">
+            <tr data-status="Cobrado">
+              <td>Ana Gómez</td>
+              <td>Entrenamiento + Nutrición</td>
+              <td>03/05/2026</td>
+              <td>240 €</td>
+              <td><span class="badge paid">Cobrado</span></td>
+              <td>05/05/2026</td>
+            </tr>
+            <tr data-status="Pendiente">
+              <td>Carlos Ruiz</td>
+              <td>Entrenamiento mensual</td>
+              <td>10/05/2026</td>
+              <td>150 €</td>
+              <td><span class="badge pending">Pendiente</span></td>
+              <td>31/05/2026</td>
+            </tr>
+            <tr data-status="Vencido">
+              <td>María Torres</td>
+              <td>Nutrición avanzada</td>
+              <td>15/04/2026</td>
+              <td>120 €</td>
+              <td><span class="badge late">Vencido</span></td>
+              <td>15/05/2026</td>
+            </tr>
+            <tr data-status="Cobrado">
+              <td>Javier Martín</td>
+              <td>Preparación competición</td>
+              <td>18/05/2026</td>
+              <td>350 €</td>
+              <td><span class="badge paid">Cobrado</span></td>
+              <td>19/05/2026</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="clientes">
+        <div class="section-title">
+          <h3>Sección de cliente</h3>
+          <button class="btn secondary" onclick="showToast('Datos guardados en localStorage')">Guardar cambios</button>
+        </div>
+
+        <div class="grid clients">
+          <article class="card client-card">
+            <header>
+              <div>
+                <h4>Ana Gómez</h4>
+                <small>Cliente activo · Alta: 03/05/2026</small>
+              </div>
+              <span class="badge paid">Al día</span>
+            </header>
+
+            <div class="service-block">
+              <div class="service-head">
+                <strong>Entrenamiento</strong>
+                <span class="badge tag">Hipertrofia</span>
+              </div>
+              <p><strong>Objetivos:</strong> fuerza, técnica, adherencia, glúteo, tren superior.</p>
+              <div class="meta">
+                <div><span>Fase</span>Base / adaptación</div>
+                <div><span>Inicio</span>03/05/2026</div>
+                <div><span>Última revisión</span>17/05/2026</div>
+                <div><span>Próxima revisión</span>31/05/2026</div>
+              </div>
+              <label>Notas de revisión</label>
+              <textarea data-note="ana-entrenamiento" placeholder="Añadir notas de entrenamiento..."></textarea>
+              <div class="note-actions"><button class="btn secondary" onclick="saveNotes()">Guardar nota</button></div>
+            </div>
+
+            <div class="service-block">
+              <div class="service-head">
+                <strong>Nutrición</strong>
+                <span class="badge tag">Recomposición</span>
+              </div>
+              <p><strong>Objetivos:</strong> proteína, déficit ligero, energía, hidratación.</p>
+              <div class="meta">
+                <div><span>Fase</span>Ajuste inicial</div>
+                <div><span>Inicio</span>03/05/2026</div>
+                <div><span>Última revisión</span>16/05/2026</div>
+                <div><span>Próxima revisión</span>30/05/2026</div>
+              </div>
+              <label>Notas de revisión</label>
+              <textarea data-note="ana-nutricion" placeholder="Añadir notas de nutrición..."></textarea>
+              <div class="note-actions"><button class="btn secondary" onclick="saveNotes()">Guardar nota</button></div>
+            </div>
+          </article>
+
+          <article class="card client-card">
+            <header>
+              <div>
+                <h4>Carlos Ruiz</h4>
+                <small>Cliente activo · Alta: 10/05/2026</small>
+              </div>
+              <span class="badge pending">Pendiente</span>
+            </header>
+
+            <div class="service-block">
+              <div class="service-head">
+                <strong>Entrenamiento</strong>
+                <span class="badge tag">Pérdida grasa</span>
+              </div>
+              <p><strong>Objetivos:</strong> constancia, fuerza básica, cardio, movilidad.</p>
+              <div class="meta">
+                <div><span>Fase</span>Inicio</div>
+                <div><span>Inicio</span>10/05/2026</div>
+                <div><span>Última revisión</span>24/05/2026</div>
+                <div><span>Próxima revisión</span>07/06/2026</div>
+              </div>
+              <label>Notas de revisión</label>
+              <textarea data-note="carlos-entrenamiento" placeholder="Añadir notas de entrenamiento..."></textarea>
+              <div class="note-actions"><button class="btn secondary" onclick="saveNotes()">Guardar nota</button></div>
+            </div>
+
+            <div class="service-block">
+              <div class="service-head">
+                <strong>Nutrición</strong>
+                <span class="badge tag">Hábitos</span>
+              </div>
+              <p><strong>Objetivos:</strong> planificación, saciedad, pasos, control fin de semana.</p>
+              <div class="meta">
+                <div><span>Fase</span>Educación nutricional</div>
+                <div><span>Inicio</span>10/05/2026</div>
+                <div><span>Última revisión</span>24/05/2026</div>
+                <div><span>Próxima revisión</span>07/06/2026</div>
+              </div>
+              <label>Notas de revisión</label>
+              <textarea data-note="carlos-nutricion" placeholder="Añadir notas de nutrición..."></textarea>
+              <div class="note-actions"><button class="btn secondary" onclick="saveNotes()">Guardar nota</button></div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast">Guardado</div>
+
+  <script>
+    function filterSales() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const status = document.getElementById('statusFilter').value;
+      const rows = document.querySelectorAll('#salesTable tr');
+
+      rows.forEach(row => {
+        const text = row.innerText.toLowerCase();
+        const rowStatus = row.dataset.status;
+        const matchesQuery = text.includes(query);
+        const matchesStatus = !status || rowStatus === status;
+        row.style.display = matchesQuery && matchesStatus ? '' : 'none';
+      });
+    }
+
+    function saveNotes() {
+      document.querySelectorAll('textarea[data-note]').forEach(area => {
+        localStorage.setItem(area.dataset.note, area.value);
+      });
+      showToast('Notas guardadas correctamente');
+    }
+
+    function loadNotes() {
+      document.querySelectorAll('textarea[data-note]').forEach(area => {
+        area.value = localStorage.getItem(area.dataset.note) || '';
+      });
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    loadNotes();
+  </script>
+</body>
+</html>
